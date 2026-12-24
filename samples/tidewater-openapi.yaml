@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Tidewater Tool Hire API
+  version: "2.4"
+  description: A made-up tool hire company. Used by the demo, and as an example file to upload.
+servers:
+  - url: https://api.tidewater.example/2.4
+security:
+  - bearer: []
+paths:
+  /health:
+    get:
+      summary: Is the service up
+      tags: [Service]
+      security: []
+      responses: { "200": { description: OK } }
+  /auth/login:
+    post:
+      summary: Exchange an email and password for a token
+      tags: [Service]
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses: { "200": { description: OK } }
+  /me:
+    get:
+      summary: The signed-in account
+      tags: [Service]
+      responses: { "200": { description: OK } }
+  /tools:
+    get:
+      summary: Tools for hire
+      tags: [Tools]
+      security: []
+      responses: { "200": { description: OK } }
+    post:
+      summary: Add a tool
+      tags: [Tools]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Tool" }
+      responses: { "201": { description: Created } }
+  /tools/{toolId}:
+    parameters:
+      - { name: toolId, in: path, required: true, schema: { type: integer }, example: 1 }
+    get:
+      summary: One tool
+      tags: [Tools]
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tool" }
+    delete:
+      summary: Remove a tool
+      tags: [Tools]
+      responses: { "204": { description: Removed } }
+  /bookings:
+    get:
+      summary: All bookings
+      tags: [Bookings]
+      responses: { "200": { description: OK } }
+    post:
+      summary: Book a tool
+      tags: [Bookings]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                toolId: { type: integer, example: 1 }
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+      responses: { "201": { description: Created } }
+  /bookings/{bookingId}:
+    parameters:
+      - { name: bookingId, in: path, required: true, schema: { type: integer }, example: 1 }
+    get:
+      summary: One booking
+      tags: [Bookings]
+      responses: { "200": { description: OK } }
+    patch:
+      summary: Change a booking
+      tags: [Bookings]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [confirmed, returned, cancelled] }
+      responses: { "200": { description: OK } }
+  /customers:
+    get:
+      summary: All customers
+      tags: [Customers]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Customer" } }
+  /customers/{customerId}:
+    parameters:
+      - { name: customerId, in: path, required: true, schema: { type: integer }, example: 3 }
+    get:
+      summary: One customer
+      tags: [Customers]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+  /invoices:
+    get:
+      summary: All invoices
+      tags: [Invoices]
+      responses: { "200": { description: OK } }
+  /invoices/{invoiceId}:
+    parameters:
+      - { name: invoiceId, in: path, required: true, schema: { type: integer }, example: 1 }
+    get:
+      summary: One invoice
+      tags: [Invoices]
+      responses: { "200": { description: OK } }
+  /staff:
+    get:
+      summary: Who works here
+      tags: [Staff]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        branch: { type: string }
+                        salary: { type: integer }
+  /reports/revenue:
+    get:
+      summary: Revenue this month
+      tags: [Reports]
+      responses: { "200": { description: OK } }
+  /admin/users:
+    get:
+      summary: All accounts
+      tags: [Admin]
+      responses: { "200": { description: OK } }
+  /admin/audit-log:
+    get:
+      summary: What was changed and by whom
+      tags: [Admin]
+      responses: { "200": { description: OK } }
+  /admin/export:
+    get:
+      summary: Export everything
+      tags: [Admin]
+      responses: { "200": { description: OK } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Tool:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string, example: "Plate compactor, 90 kg" }
+        dayRate: { type: number, example: 38 }
+        supplierCost: { type: number, example: 21.5 }
+    Customer:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        idNumber: { type: string }
