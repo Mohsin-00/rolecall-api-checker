@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Go to http://localhost:4000 and choose **Open the demo**. It creates a private workspace for a made-up tool hire company, with two finished checks. The API behind it is real and runs on your machine, so you can start a new check against release 2.5 and see all but one of the problems fixed. You can switch between owner, staff and viewer in the bar at the top.
+Go to http://localhost:4000 and choose **Open the demo**. It creates a private workspace for a made-up tool hire company, with two finished checks. The API behind it is real and runs on your machine, so you can press **Check release 2.5** and see which problems were fixed since 2.4. You can switch between owner, staff and viewer in the bar at the top.
 
 ## What it does
 

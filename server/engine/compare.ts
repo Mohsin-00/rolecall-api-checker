@@ -17,6 +17,7 @@ function changeOf(before: CompareCell['before'], after: CompareCell['after']): C
   if (after.verdict === 'blocked') return before && before.state === 'open' ? 'blocked' : 'none'
   if (!before) return 'none'
   if (before.verdict === 'exposed' && after.state === 'closed') return 'fixed'
+  if (before.verdict === 'blocked' && after.verdict === 'ok') return 'fixed'
   if (before.state === 'closed' && after.state === 'open') return 'opened'
   if (before.state === 'open' && after.state === 'closed') return 'closed'
   return 'none'

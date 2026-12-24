@@ -55,6 +55,7 @@ test('comparing two releases separates new problems, old ones and fixes', async 
 
   const back = (await demo.get(`${base}/compare?from=${newer.id}&to=${older.id}`)).body
   assert.equal(back.totals.exposed, 1)
+  assert.equal(back.rows.find((entry: any) => entry.path === '/reports/revenue').cells.find((cell: any) => cell.loginName === 'Staff').change, 'fixed', 'a login that gets in again')
   assert.equal(back.rows.find((entry: any) => entry.path === '/invoices').cells.find((cell: any) => cell.loginName === 'Customer').change, 'fixed')
 })
 

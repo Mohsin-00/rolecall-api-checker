@@ -23,6 +23,7 @@ function cellView(cell: CompareCell, row: CompareRow): { look: string; before: n
 }
 
 export function CompareGrid({ logins, rows }: { logins: string[]; rows: CompareRow[] }) {
+  const other = rows.some((row) => row.cells.some((cell) => cell.change === 'opened' || cell.change === 'closed'))
   return (
     <>
       <div className="scroll">
@@ -69,6 +70,7 @@ export function CompareGrid({ logins, rows }: { logins: string[]; rows: CompareR
         <span><i className="leak" /> Private field shown, or still exposed</span>
         <span><i className="blocked" /> Newly blocked</span>
         <span><i className="fixed" /> Fixed</span>
+        {other && <span><i className="opened" /> Changed, and not against a rule</span>}
       </p>
     </>
   )

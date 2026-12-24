@@ -2,11 +2,12 @@ import { Link, useLocation } from 'react-router'
 import type { ReactNode } from 'react'
 import { joinNames, plural } from '../../../shared/labels.ts'
 import type { Comparison, Finding } from '../../../shared/types.ts'
-import { useData } from '../api.ts'
+import { api, useData } from '../api.ts'
 import { CompareGrid, CompareVerdict } from '../components/compare.tsx'
 import { FindingList, Verdict } from '../components/results.tsx'
 import { useProject, useStartRun, type Project } from '../components/shell.tsx'
-import { Loading, Notice, useTitle, When } from '../components/ui.tsx'
+import { Loading, Notice, useTask, useTitle, When } from '../components/ui.tsx'
+import { useUser } from '../session.tsx'
 
 function Steps({ project }: { project: Project }) {
   const run = useStartRun()
@@ -55,6 +56,24 @@ function Steps({ project }: { project: Project }) {
   )
 }
 
+/** The demo stops at release 2.4 with problems open. This lets a visitor check the release that fixes them. */
+function NextRelease({ project }: { project: Project }) {
+  const run = useStartRun()
+  const task = useTask()
+  if (!useUser().isDemo || !run.allowed || !project.baseUrl.endsWith('/2.4')) return null
+  const check = () => task.run(async () => {
+    await api.patch(`/projects/${project.id}`, { baseUrl: project.baseUrl.replace(/2\.4$/, '2.5') })
+    await run.start('Release 2.5')
+  })
+  return (
+    <div className="next-release">
+      <p><strong>Release 2.5 is out.</strong> Check it to see which of these problems the team fixed.</p>
+      <button type="button" className="button primary" disabled={task.busy || run.busy} onClick={check}>Check release 2.5</button>
+      {(task.error ?? run.error) && <Notice kind="bad">{task.error ?? run.error}</Notice>}
+    </div>
+  )
+}
+
 interface RunReply {
   findings: Finding[]
   previousRunId: string | null
@@ -92,6 +111,7 @@ export function Overview() {
           </div>
         </div>
         <Verdict summary={last.summary} problems={reply.findings.length} />
+        <NextRelease project={project} />
 
         {comparison && (
           <section className="section">
